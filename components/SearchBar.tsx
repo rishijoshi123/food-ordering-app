@@ -5,7 +5,7 @@ import { Image, TextInput, TouchableOpacity, View } from "react-native";
 
 const Searchbar = () => {
     const params = useLocalSearchParams<{ query: string }>();
-    const [query, setQuery] = useState(params.query);
+    const [query, setQuery] = useState(params.query ?? '');
 
     const handleSearch = (text: string) => {
         setQuery(text);
@@ -14,7 +14,7 @@ const Searchbar = () => {
     };
 
     const handleSubmit = () => {
-        if(query.trim()) router.setParams({ query });
+        if(query.trim()) router.setParams({ query: query.trim() });
     }
 
     return (
@@ -30,11 +30,11 @@ const Searchbar = () => {
             />
             <TouchableOpacity
                 className="pr-5"
-                onPress={() => router.setParams({ query })}
+                onPress={handleSubmit}
             >
                 <Image
                     source={images.search}
-                    className="size-6"
+                    className="size-6" style={{ width: 24, height: 24 }}
                     resizeMode="contain"
                     tintColor="#5D5F6D"
                 />

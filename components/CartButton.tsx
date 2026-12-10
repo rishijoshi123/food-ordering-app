@@ -10,7 +10,7 @@ const CartButton = () => {
 
     return (
         <TouchableOpacity className="cart-btn" onPress={()=> router.push('/cart')}>
-            <Image source={images.bag} className="size-5" resizeMode="contain" />
+            <Image source={images.bag} className="size-5" style={{ width: 20, height: 20 }} resizeMode="contain" />
 
             {totalItems > 0 && (
                 <View className="cart-badge">

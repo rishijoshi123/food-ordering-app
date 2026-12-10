@@ -12,14 +12,14 @@ const CustomHeader = ({ title }: CustomHeaderProps) => {
             <TouchableOpacity onPress={() => router.back()}>
                 <Image
                     source={images.arrowBack}
-                    className="size-5"
+                    className="size-5" style={{ width: 20, height: 20 }}
                     resizeMode="contain"
                 />
             </TouchableOpacity>
 
             {title && <Text className="base-semibold text-dark-100">{title}</Text>}
 
-            <Image source={images.search} className="size-5" resizeMode="contain" />
+            <Image source={images.search} className="size-5" style={{ width: 20, height: 20 }} resizeMode="contain" />
         </View>
     );
 };

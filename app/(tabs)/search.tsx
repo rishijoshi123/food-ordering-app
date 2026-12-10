@@ -1,7 +1,7 @@
 import {FlatList, Text, View} from 'react-native'
 import {SafeAreaView} from "react-native-safe-area-context";
 import useAppwrite from "@/lib/useAppwrite";
-import {getCategories, getMenu} from "@/lib/appwrite";
+import {getCategories, getMenu} from "@/lib/api";
 import {useLocalSearchParams} from "expo-router";
 import {useEffect} from "react";
 import CartButton from "@/components/CartButton";
@@ -57,7 +57,7 @@ const Search = () => {
                         <Filter categories={categories!} />
                     </View>
                 )}
-                ListEmptyComponent={() => !loading && <Text>No results</Text>}
+                ListEmptyComponent={() => !loading && <Text className="paragraph-medium text-gray-200 text-center mt-10">No results. Try another search or category.</Text>}
             />
         </SafeAreaView>
     )

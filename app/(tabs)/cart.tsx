@@ -1,6 +1,11 @@
-import {View, Text, FlatList} from 'react-native'
+import {View, Text, FlatList, Image} from 'react-native'
 import {SafeAreaView} from "react-native-safe-area-context";
-import {useCartStore} from "@/store/cart.store";
+import {router} from "expo-router";
+import {cartLineKey, useCartStore} from "@/store/cart.store";
+import {images} from "@/constants";
+import {notify} from "@/lib/notify";
+import {isDemoMode} from "@/lib/api";
+import {PaymentInfoStripeProps} from "@/type";
 import CustomHeader from "@/components/CustomHeader";
 import cn from "clsx";
 import CustomButton from "@/components/CustomButton";
@@ -18,20 +23,39 @@ const PaymentInfoStripe = ({ label,  value,  labelStyle,  valueStyle, }: Payment
 );
 
 const Cart = () => {
-    const { items, getTotalItems, getTotalPrice } = useCartStore();
+    const { items, getTotalItems, getTotalPrice, clearCart } = useCartStore();
 
     const totalItems = getTotalItems();
     const totalPrice = getTotalPrice();
+
+    const placeOrder = () => {
+        const total = (totalPrice + 5 - 0.5).toFixed(2);
+        clearCart();
+        notify(
+            'Order placed!',
+            isDemoMode
+                ? `Your demo order of $${total} is on its way. (No payment is taken in demo mode.)`
+                : `Your order of $${total} has been placed.`
+        );
+        router.replace('/');
+    };
 
     return (
         <SafeAreaView className="bg-white h-full">
             <FlatList
                 data={items}
                 renderItem={({ item }) => <CartItem item={item} />}
-                keyExtractor={(item) => item.id}
-                contentContainerClassName="pb-28 px-5 pt-5"
+                keyExtractor={(item) => cartLineKey(item.id, item.customizations)}
+                contentContainerClassName="pb-40 px-5 pt-5"
                 ListHeaderComponent={() => <CustomHeader title="Your Cart" />}
-                ListEmptyComponent={() => <Text>Cart Empty</Text>}
+                ListEmptyComponent={() => (
+                    <View className="flex-center mt-10 gap-3">
+                        <Image source={images.emptyState} className="size-48" style={{ width: 192, height: 192 }} resizeMode="contain" />
+                        <Text className="base-bold text-dark-100">Your cart is empty</Text>
+                        <Text className="body-regular text-gray-200">Add something tasty from the menu.</Text>
+                        <CustomButton title="Browse menu" style="mt-4" onPress={() => router.push('/search')} />
+                    </View>
+                )}
                 ListFooterComponent={() => totalItems > 0 && (
                     <View className="gap-5">
                         <View className="mt-6 border border-gray-200 p-5 rounded-2xl">
@@ -61,7 +85,7 @@ const Cart = () => {
                             />
                         </View>
 
-                        <CustomButton title="Order Now" />
+                        <CustomButton title="Order Now" onPress={placeOrder} />
                     </View>
                 )}
             />

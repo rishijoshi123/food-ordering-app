@@ -34,7 +34,7 @@
     }
 
     .cart-item__actions {
-        @apply flex flex-row items-center justify-center size-5 bg-primary/10 rounded-md;
+        @apply flex flex-row items-center justify-center size-7 bg-primary/10 rounded-md;
     }
 
     .custom-btn {
@@ -91,6 +91,14 @@
 
     .profile-edit {
         @apply flex items-center justify-center absolute bottom-2 right-0 bg-primary border-2 border-white size-7 p-2 rounded-full;
+    }
+
+    .demo-banner {
+        @apply w-full rounded-xl bg-primary/10 border border-primary/30 p-4;
+    }
+
+    .chip {
+        @apply flex flex-row items-center gap-1 px-4 py-2 rounded-full border;
     }
 
     .h1-bold {

@@ -1,27 +1,31 @@
-import {View, Text, Button, Alert} from 'react-native'
+import {View, Text} from 'react-native'
 import {Link, router} from "expo-router";
 import CustomInput from "@/components/CustomInput";
 import CustomButton from "@/components/CustomButton";
 import {useState} from "react";
-import {createUser} from "@/lib/appwrite";
+import {createUser} from "@/lib/api";
+import {notify} from "@/lib/notify";
+import useAuthStore from "@/store/auth.store";
 
 const SignUp = () => {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [form, setForm] = useState({ name: '', email: '', password: '' });
+    const { fetchAuthenticatedUser } = useAuthStore();
 
     const submit = async () => {
         const { name, email, password } = form;
 
-        if(!name || !email || !password) return Alert.alert('Error', 'Please enter valid email address & password.');
+        if(!name || !email || !password) return notify('Error', 'Please enter your name, a valid email address & password.');
 
         setIsSubmitting(true)
 
         try {
             await createUser({ email,  password,  name });
+            await fetchAuthenticatedUser(true);
 
             router.replace('/');
         } catch(error: any) {
-            Alert.alert('Error', error.message);
+            notify('Error', error.message);
         } finally {
             setIsSubmitting(false);
         }
