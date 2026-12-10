@@ -1,5 +1,7 @@
 import { CartCustomization, CartStore } from "@/type";
 import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
+import { storage } from "@/lib/storage";
 
 function areCustomizationsEqual(
     a: CartCustomization[] = [],
@@ -13,7 +15,11 @@ function areCustomizationsEqual(
     return aSorted.every((item, idx) => item.id === bSorted[idx].id);
 }
 
-export const useCartStore = create<CartStore>((set, get) => ({
+/** Stable key for a cart line: same item + same customizations = same line. */
+export const cartLineKey = (id: string, customizations: CartCustomization[] = []) =>
+    [id, ...customizations.map((c) => c.id).sort()].join("|");
+
+export const useCartStore = create<CartStore>()(persist((set, get) => ({
     items: [],
 
     addItem: (item) => {
@@ -92,4 +98,9 @@ export const useCartStore = create<CartStore>((set, get) => ({
                 ) ?? 0;
             return total + item.quantity * (base + customPrice);
         }, 0),
+}), {
+    // Keep the cart across page reloads (localStorage on web).
+    name: "food-app:cart",
+    storage: createJSONStorage(() => storage),
+    partialize: (state) => ({ items: state.items }),
 }));

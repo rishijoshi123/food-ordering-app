@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import { Alert } from "react-native";
+import { notify } from "@/lib/notify";
 
-interface UseAppwriteOptions<T, P extends Record<string, string | number>> {
+// Generic data-fetching hook. Works with either backend exposed by lib/api.ts.
+
+interface UseAppwriteOptions<T, P extends Record<string, string | number | undefined>> {
     fn: (params: P) => Promise<T>;
     params?: P;
     skip?: boolean;
@@ -14,7 +16,7 @@ interface UseAppwriteReturn<T, P> {
     refetch: (newParams?: P) => Promise<void>;
 }
 
-const useAppwrite = <T, P extends Record<string, string | number>>({
+const useAppwrite = <T, P extends Record<string, string | number | undefined>>({
                                                                        fn,
                                                                        params = {} as P,
                                                                        skip = false,
@@ -35,7 +37,7 @@ const useAppwrite = <T, P extends Record<string, string | number>>({
                 const errorMessage =
                     err instanceof Error ? err.message : "An unknown error occurred";
                 setError(errorMessage);
-                Alert.alert("Error", errorMessage);
+                notify("Error", errorMessage);
             } finally {
                 setLoading(false);
             }
@@ -49,7 +51,7 @@ const useAppwrite = <T, P extends Record<string, string | number>>({
         }
     }, []);
 
-    const refetch = async (newParams?: P) => await fetchData(newParams!);
+    const refetch = async (newParams?: P) => await fetchData(newParams ?? params);
 
     return { data, loading, error, refetch };
 };

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import {User} from "@/type";
-import {getCurrentUser} from "@/lib/appwrite";
+import {getCurrentUser, signOut} from "@/lib/api";
+import {useCartStore} from "@/store/cart.store";
 
 type AuthState = {
     isAuthenticated: boolean;
@@ -11,7 +12,9 @@ type AuthState = {
     setUser: (user: User | null) => void;
     setLoading: (loading: boolean) => void;
 
-    fetchAuthenticatedUser: () => Promise<void>;
+    /** `silent` refreshes the user without showing the app-wide loading state. */
+    fetchAuthenticatedUser: (silent?: boolean) => Promise<void>;
+    logout: () => Promise<void>;
 }
 
 const useAuthStore = create<AuthState>((set) => ({
@@ -23,8 +26,8 @@ const useAuthStore = create<AuthState>((set) => ({
     setUser: (user) => set({ user }),
     setLoading: (value) => set({isLoading: value}),
 
-    fetchAuthenticatedUser: async () => {
-        set({isLoading: true});
+    fetchAuthenticatedUser: async (silent = false) => {
+        if(!silent) set({isLoading: true});
 
         try {
             const user = await getCurrentUser();
@@ -35,9 +38,18 @@ const useAuthStore = create<AuthState>((set) => ({
             console.log('fetchAuthenticatedUser error', e);
             set({ isAuthenticated: false, user: null })
         } finally {
-            set({ isLoading: false });
+            if(!silent) set({ isLoading: false });
         }
-    }
+    },
+
+    logout: async () => {
+        try {
+            await signOut();
+        } finally {
+            useCartStore.getState().clearCart();
+            set({ isAuthenticated: false, user: null });
+        }
+    },
 }))
 
 export default useAuthStore;
