@@ -39,3 +39,15 @@ yarn-error.*
 app-example
 
 .env.local
+
+# env files (copy .env.example to .env to use Appwrite)
+.env
+.env.*
+!.env.example
+
+# IDE
+.idea/
+.vscode/
+
+# Vercel
+.vercel
